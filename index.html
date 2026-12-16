@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e10">
+  <meta name="description" content="在浏览器中训练 48 辆 AI 赛车，观察神经网络实时决策。手绘赛道、保存模型，挑战不同路线。">
+  <title>Apex Lab · AI 赛车训练场</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="./" aria-label="Apex Lab 首页">
+        <svg viewBox="0 0 45 30" width="43" height="30" aria-hidden="true"><path fill="currentColor" d="M0 28 22 2h9L10 28zm14 0 16-19 12 19H31l-3-6h-9z"/></svg>
+        <span>APEX <b>LAB</b></span>
+      </a>
+      <nav aria-label="主导航">
+        <button class="current" id="home" aria-current="page"><i data-icon="gauge"></i>AI 训练场</button>
+        <button id="library"><i data-icon="box"></i>模型库</button>
+        <button id="guide"><i data-icon="book"></i>训练原理</button>
+      </nav>
+      <div class="right">
+        <a href="https://github.com/WXJ-0527/apex-lab" aria-label="GitHub 项目主页" class="github" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i><span>GitHub</span></a>
+        <button class="outline" id="save"><i data-icon="save"></i>保存模型</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="toolbar" aria-label="训练控制">
+      <div class="track-info">
+        <button id="choose" title="切换或绘制赛道">
+          <svg viewBox="0 0 1000 620" width="46" height="32" aria-hidden="true"><path id="map" fill="none" stroke="currentColor" stroke-width="58" stroke-linejoin="round"/></svg>
+          <span id="trackName">翠岭环道</span><i data-icon="down"></i>
+        </button>
+        <span class="status" id="status" role="status">训练中</span>
+      </div>
+      <div class="controls">
+        <div class="speeds" role="group" aria-label="模拟速度">
+          <button data-speed="1" aria-pressed="false">1×</button><button data-speed="2" aria-pressed="true">2×</button><button data-speed="4" aria-pressed="false">4×</button><button data-speed="8" aria-pressed="false">8×</button>
+        </div>
+        <button id="reset" class="outline square" title="重置训练" aria-label="重置训练"><i data-icon="reset"></i></button>
+        <button id="toggle" class="primary"><i data-icon="pause"></i>暂停训练</button>
+      </div>
+    </section>
+    <div class="dashboard">
+      <section class="stage card" aria-label="赛道与训练数据">
+        <div class="field" id="field">
+          <canvas id="race" aria-label="俯视赛道，亮绿色赛车为本代领跑车，蓝色赛车为其他个体"></canvas>
+          <div class="scene-tools">
+            <div class="float-box">
+              <button id="sensors" aria-pressed="true" title="切换领跑车传感器"><i data-icon="signal"></i>传感器</button>
+              <button id="trails" aria-pressed="true" title="切换行驶轨迹"><i data-icon="trail"></i>轨迹</button>
+            </div>
+            <button id="fullscreen" class="float-box" aria-label="放大赛道" title="放大赛道"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="metrics">
+          <div><div class="metric-title"><i data-icon="layers"></i><span id="genLabel">进化代数</span></div><div class="number" id="generation">1</div></div>
+          <div><div class="metric-title"><i data-icon="car"></i>存活车辆</div><div class="number"><span id="alive">48</span><small id="population"> / 48</small></div></div>
+          <div><div class="metric-title"><i data-icon="flag"></i>最佳进度</div><div class="number accent" id="best">0.0%</div></div>
+          <div><div class="metric-title"><i data-icon="clock"></i>最快圈速</div><div class="number" id="lap">--.---</div></div>
+        </div>
+      </section>
+      <aside>
+        <section class="card neural">
+          <div class="card-head"><h2><i data-icon="network"></i>决策网络</h2><span class="tag">8 – 6 – 2</span></div>
+          <canvas id="net" aria-label="领跑车的神经网络，七路测距和速度输入六个隐藏节点，输出转向与油门"></canvas>
+          <div class="telemetry">
+            <div><div>转向<strong id="steer">0%</strong></div><div class="meter center"><span id="steerBar"></span></div></div>
+            <div><div>油门<strong id="gas">0%</strong></div><div class="meter"><span id="gasBar"></span></div></div>
+          </div>
+        </section>
+        <section class="card plot">
+          <div class="card-head"><h2><i data-icon="graph"></i><span id="curveLabel">进化曲线</span></h2><button id="csv" aria-label="下载训练数据 CSV" title="下载训练数据 CSV"><i data-icon="download"></i></button></div>
+          <div class="legend"><span>当代最佳</span><span>种群平均</span><span id="range">最近 50 代</span></div>
+          <div class="history" id="history"><canvas id="chart" aria-label="历代最佳进度与平均进度随时间变化的折线图"></canvas><div id="tooltip" hidden></div></div>
+        </section>
+      </aside>
+    </div>
+    <footer>
+      <span><i data-icon="cpu"></i>浏览器本地训练</span>
+      <span class="keyboard"><kbd>Space</kbd> 暂停 / 继续 <kbd>1</kbd> – <kbd>4</kbd> 调速 <kbd>F</kbd> 放大赛道</span>
+    </footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="modalTitle">
+    <div class="modal-top"><h2 id="modalTitle"></h2><button id="close" class="square" aria-label="关闭"><i data-icon="x"></i></button></div>
+    <div id="body"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <input type="file" id="upload" accept=".json,application/json" hidden>
+  <noscript>请启用 JavaScript 后运行 Apex Lab。</noscript>
+</body>
+</html>

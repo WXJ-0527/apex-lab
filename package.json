@@ -1,0 +1,13 @@
+{
+  "name": "apex-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Train and inspect neural racing agents in your browser",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "benchmark": "node scripts/benchmark.js"
+  }
+}
