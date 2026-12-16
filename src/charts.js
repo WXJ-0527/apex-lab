@@ -100,11 +100,22 @@ export function drawHistory(canvas, sim, hoverX, tooltip) {
   for (const [key, color] of [['best',lime],['mean',blue]]) {
     const last = rows.length - 1
     const path = new Path2D()
-    rows.forEach((r,i) => i ? path.lineTo(x(i),y(r[key])) : path.moveTo(x(i),y(r[key])))
+    path.moveTo(x(0),y(rows[0][key]))
+    for (let i = 1; i < last; i++) path.lineTo(x(i),y(rows[i][key]))
     ctx.strokeStyle = color
     ctx.lineJoin = 'round'
     ctx.lineWidth = 2
     ctx.stroke(path)
+    // The latest point is still racing. Avoid depicting a temporary drop as a final score.
+    if (last) {
+      ctx.setLineDash([3, 4])
+      ctx.beginPath()
+      ctx.moveTo(x(last-1), y(rows[last-1][key]))
+      ctx.lineTo(x(last), y(rows[last][key]))
+      ctx.stroke()
+      ctx.setLineDash([])
+      path.lineTo(x(last),y(rows[last][key]))
+    }
     path.lineTo(x(last),bottom)
     path.lineTo(left,bottom)
     const fill = ctx.createLinearGradient(0,top,0,bottom)
@@ -126,6 +137,6 @@ export function drawHistory(canvas, sim, hoverX, tooltip) {
     ctx.stroke()
     tooltip.style.left = Math.max(0, Math.min(w - 116,x(i) + (x(i)>w*.6?-120:8))) + 'px'
     tooltip.style.top = '5px'
-    tooltip.textContent = `第 ${r.generation} 代${i===rows.length-1?' · 实时':''}\n最佳  ${(r.best*100).toFixed(1)}%\n平均  ${(r.mean*100).toFixed(1)}%`
+    tooltip.textContent = `第 ${r.generation} ${sim.population === 1 ? '次' : '代'}${i===rows.length-1?' · 实时':''}\n最佳  ${(r.best*100).toFixed(1)}%\n平均  ${(r.mean*100).toFixed(1)}%`
   }
 }
